@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora AI</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #080d18;
+      color: #f5f7ff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px;
+      border-bottom: 1px solid #202a3b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .brand span { color: #55c8ff; }
+
+    .status {
+      color: #55dba5;
+      font-size: 12px;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 35px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: auto 0 35px;
+    }
+
+    .logo {
+      font-size: 48px;
+      color: #55c8ff;
+      margin-bottom: 15px;
+    }
+
+    h1 { font-size: 32px; margin: 10px; }
+
+    .welcome p { color: #9ba9bf; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+
+    .message {
+      padding: 14px 17px;
+      margin: 12px 0;
+      border-radius: 15px;
+      max-width: 85%;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #183b58;
+      margin-left: auto;
+    }
+
+    .assistant {
+      background: #151e2d;
+      margin-right: auto;
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      background: #151e2d;
+      border: 1px solid #2a374b;
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      resize: none;
+      padding: 12px;
+      font-size: 16px;
+      min-width: 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 19px;
+      background: #168bc8;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .5; }
+
+    footer {
+      text-align: center;
+      color: #65748b;
+      font-size: 12px;
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">NEXORA<span> AI</span></div>
+    <div class="status">● Development mode</div>
+  </header>
+
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="logo">✦</div>
+      <h1>Welcome to Nexora</h1>
+      <p>Intelligence Beyond Imagination.</p>
+      <p>Your intelligent journey starts here.</p>
+    </section>
+
+    <section id="messages"></section>
+
+    <form class="composer" id="chatForm">
+      <textarea
+        id="messageInput"
+        placeholder="Message Nexora..."
+        rows="1"
+        required
+      ></textarea>
+      <button id="sendButton" type="submit">Send</button>
+    </form>
+  </main>
+
+  <footer>
+    Nexora AI © 2026 · Building the Future
+  </footer>
+
+  <script>
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("messageInput");
+    const messages = document.getElementById("messages");
+    const button = document.getElementById("sendButton");
+
+    function addMessage(text, type) {
+      const item = document.createElement("div");
+      item.className = "message " + type;
+      item.textContent = text;
+      messages.appendChild(item);
+      item.scrollIntoView({ behavior: "smooth" });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const message = input.value.trim();
+      if (!message || button.disabled) return;
+
+      document.getElementById("welcome").style.display = "none";
+      addMessage(message, "user");
+
+      input.value = "";
+      button.disabled = true;
+      button.textContent = "...";
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Request failed.");
+        }
+
+        const reply = data.reply;
+        const text = typeof reply === "string"
+          ? reply
+          : reply.message || JSON.stringify(reply, null, 2);
+
+        addMessage(text, "assistant");
+
+      } catch (error) {
+        addMessage(
+          "Nexora could not connect. Please try again later.",
+          "assistant"
+        );
+      } finally {
+        button.disabled = false;
+        button.textContent = "Send";
+        input.focus();
+      }
+    });
+  </script>
+
+</body>
+</html>
