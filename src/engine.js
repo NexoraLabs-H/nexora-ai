@@ -1,16 +1,20 @@
 
+import { NexoraAIProvider } from "./ai-provider.js";
+
 export class NexoraEngine {
   constructor() {
     this.name = "Nexora AI";
     this.version = "1.0.0";
     this.status = "initialized";
+    this.provider = null;
   }
 
   getStatus() {
     return {
       name: this.name,
       version: this.version,
-      status: this.status
+      status: this.status,
+      aiProvider: "OpenAI"
     };
   }
 
@@ -19,11 +23,10 @@ export class NexoraEngine {
       throw new Error("A valid message is required.");
     }
 
-    return {
-      assistant: this.name,
-      message: "Nexora has received your message.",
-      input: message,
-      status: "received"
-    };
+    if (!this.provider) {
+      this.provider = new NexoraAIProvider();
+    }
+
+    return await this.provider.generate(message);
   }
 }
