@@ -1,6 +1,6 @@
 
 import { NexoraEngine } from "./engine.js";
-import { NexoraMemory } from "./src/memory.js";
+import { NexoraMemory } from "./memory.js";
 import { NexoraTasks } from "./tasks.js";
 
 export class Nexora {
