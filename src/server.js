@@ -18,8 +18,9 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/") {
     const filePath = path.join(__dirname, "../public/index.html");
 
-    fs.readFile(filePath, (error, content) => {
+    return fs.readFile(filePath, (error, content) => {
       if (error) {
+        console.error("Website loading error:", error.message);
         res.writeHead(500);
         return res.end("Nexora website could not be loaded.");
       }
@@ -27,8 +28,6 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(content);
     });
-
-    return;
   }
 
   if (req.method === "POST" && req.url === "/chat") {
@@ -55,12 +54,14 @@ const server = http.createServer((req, res) => {
 
         res.end(JSON.stringify({ reply }));
       } catch (error) {
-        res.writeHead(400, {
+        console.error("NEXORA CHAT ERROR:", error.message);
+
+        res.writeHead(500, {
           "Content-Type": "application/json"
         });
 
         res.end(JSON.stringify({
-          error: "Unable to process your message."
+          error: "Nexora encountered an internal error."
         }));
       }
     });
